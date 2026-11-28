@@ -17,6 +17,7 @@ comptime {
         assert code.errors == []
         assert len(code.content) == 1
         comptime_block: ComptimeBlock = cast(ComptimeBlock, code.content[0])
+        assert isinstance(comptime_block.parent, SourceCode)
         assert comptime_block.body == """
 {
     // Keep formatting.
@@ -30,6 +31,7 @@ comptime {
         assert code.errors == []
         assert len(code.content) == 1
         comptime_block: ComptimeBlock = cast(ComptimeBlock, code.content[0])
+        assert isinstance(comptime_block.parent, SourceCode)
         assert comptime_block.body == '{ const text = "za\u017c\u00f3\u0142\u0107"; if (true) { _ = text; } }'
 
     def test_lazy_comptime_block(self):
@@ -37,6 +39,7 @@ comptime {
         assert code.errors == []
         assert len(code.content) == 1
         comptime_block: ComptimeBlock = cast(ComptimeBlock, code.content[0])
+        assert isinstance(comptime_block.parent, SourceCode)
         assert comptime_block.body == "{ var suma: usize = 0; suma += 1; }"
         assert comptime_block.body == "{ var suma: usize = 0; suma += 1; }"
 

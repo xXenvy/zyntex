@@ -15,7 +15,7 @@ def _find_line_of_decl(file: SourceFile, pattern: str) -> int:
 
     Since Zyntex currently exposes a limited API and does not provide
     direct access to node source locations."""
-    source_text = file.unit.source
+    source_text = file.source
     match = re.search(pattern, source_text)
     if not match:
         return -1  # not found
@@ -25,7 +25,7 @@ def _find_line_of_decl(file: SourceFile, pattern: str) -> int:
 def make_func_name_rule(pattern: str, level: IssueLevel) -> RuleCallable:
     compiled = re.compile(pattern)
 
-    def rule(node: INodeElement, file: SourceFile) -> list[Issue]:
+    def rule(node: INodeElement) -> list[Issue]:
         issues: list[Issue] = []
 
         # Only interested in function declarations
@@ -37,7 +37,10 @@ def make_func_name_rule(pattern: str, level: IssueLevel) -> RuleCallable:
             return issues
 
         # Approximate line number
+        file = node.parent
+        assert isinstance(file, SourceFile)
         line = _find_line_of_decl(file, rf"\bfn\s+{re.escape(name)}\b")
+
         issues.append(
             Issue(
                 level=level,
@@ -52,7 +55,7 @@ def make_func_name_rule(pattern: str, level: IssueLevel) -> RuleCallable:
 
 
 def make_func_max_params_rule(max_params: int, level: IssueLevel) -> RuleCallable:
-    def rule(node: INodeElement, file: SourceFile) -> list[Issue]:
+    def rule(node: INodeElement) -> list[Issue]:
         issues: list[Issue] = []
 
         # Only interested in function declarations
@@ -63,14 +66,17 @@ def make_func_max_params_rule(max_params: int, level: IssueLevel) -> RuleCallabl
             return issues
 
         # Approximate line number
+        file = node.parent
+        assert isinstance(file, SourceFile)
         line = _find_line_of_decl(file, rf"\bfn\s+{re.escape(node.name)}\b")
+
         issues.append(
             Issue(
                 level=level,
                 file=file.path,
                 line=line,
                 message=(
-                    f"Function '{node.name}' has too many params: {len(params)} "
+                    f"Function '{node.name}' has too many params: {len(node.params)} "
                     f"(max: {max_params})"
                 )
             )

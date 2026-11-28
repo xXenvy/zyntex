@@ -1,4 +1,4 @@
-from ...parsing.source_code import SourceCode
+from ...parsing.source import SourceCode
 from .default_printer import IDefaultPrintable
 
 

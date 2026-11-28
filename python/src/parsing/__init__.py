@@ -1,10 +1,10 @@
 from .source_module import SourceModule
-from .source_file import SourceFile
-from .source_code import SourceCode
+from .source import Source, SourceCode, SourceFile
 
 
 __all__ = (
     "SourceFile",
     "SourceModule",
     "SourceCode",
+    "Source",
 )

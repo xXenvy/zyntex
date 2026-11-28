@@ -1,22 +1,33 @@
-from typing import Union, Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Union, Optional
 
 from ..bindings import PyASTNode, NodeTag
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
 
+if TYPE_CHECKING:
+    from ..source import Source
+
 
 class TestDeclaration(INodeElement):
     """Represents a Zig test declaration."""
 
-    def __init__(self, name: Union[str, None, LazyInit], body: Union[str, LazyInit]) -> None:
+    def __init__(
+            self,
+            name: Union[str, None, LazyInit],
+            body: Union[str, LazyInit],
+            parent: Optional[Source] = None,
+    ) -> None:
+        super().__init__(parent)
         self._name = name
         self._body = body
 
     @classmethod
-    def from_node(cls, node: PyASTNode) -> "TestDeclaration":
+    def from_node(cls, node: PyASTNode, parent: Optional[Source] = None) -> TestDeclaration:
         assert cls.is_node_valid(node), "Provided node is not a test declaration."
         lazy = LazyInit(node)
-        return cls(name=lazy, body=lazy)
+        return cls(name=lazy, body=lazy, parent=parent)
 
     @staticmethod
     def is_node_valid(node: PyASTNode) -> bool:
