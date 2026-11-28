@@ -45,7 +45,7 @@ class Source(ABC):
 
     @property
     def parent(self) -> Optional[SourceModule]:
-        """The owning module, or None for standalone source text or files. Read-only.
+        """The owning module, or None for standalone source text or files.
 
         .. versionadded:: 0.4.3
         """
