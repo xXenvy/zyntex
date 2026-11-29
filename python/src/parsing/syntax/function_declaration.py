@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Optional, Union
+from typing import TYPE_CHECKING, Optional, Union
 
 from ..bindings import PyASTNode, NodeTag, PyString
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
+
+if TYPE_CHECKING:
+    from ..source import Source
 
 
 class FunctionDeclaration(INodeElement):
@@ -33,11 +38,13 @@ class FunctionDeclaration(INodeElement):
             name: Union[str, LazyInit],
             body: Union[str, None, LazyInit],
             return_type: Union[str, LazyInit],
-            params: Union[list[FunctionParam], None, LazyInit] = None,
+            params: Union[list[FunctionDeclaration.FunctionParam], None, LazyInit] = None,
             is_public: Union[bool, LazyInit] = False,
             is_extern: Union[bool, LazyInit] = False,
             is_export: Union[bool, LazyInit] = False,
+            parent: Optional[Source] = None,
     ) -> None:
+        super().__init__(parent)
         self._name = name
         self._body = body
         self._return_type = return_type
@@ -47,7 +54,9 @@ class FunctionDeclaration(INodeElement):
         self._is_export = is_export
 
     @classmethod
-    def from_node(cls, node: PyASTNode) -> "FunctionDeclaration":
+    def from_node(
+            cls, node: PyASTNode, parent: Optional[Source] = None
+    ) -> FunctionDeclaration:
         assert cls.is_node_valid(node), "Provided node is not a function declaration."
         lazy = LazyInit(node)
         return cls(
@@ -57,7 +66,8 @@ class FunctionDeclaration(INodeElement):
             is_public=lazy,
             is_extern=lazy,
             is_export=lazy,
-            params=lazy
+            params=lazy,
+            parent=parent,
         )
 
     @staticmethod
@@ -114,23 +124,22 @@ class FunctionDeclaration(INodeElement):
 
     @property
     @lazy_invoke
-    def params(self) -> list[FunctionParam]:
+    def params(self) -> list[FunctionDeclaration.FunctionParam]:
         """List of function parameters."""
         assert isinstance(self._params, LazyInit)
         node = self._params.node
-        params = []
+        self._params = []
         for param in node.params:
-            params.append(self.FunctionParam(
+            self._params.append(self.FunctionParam(
                 type=param.type.to_list(PyString)[0],
                 name=param.name.to_list(PyString)[0] or None,
                 is_comptime=param.is_comptime,
                 is_noalias=param.is_noalias,
             ))
-        self._params = params
         return self._params
 
     @params.setter
-    def params(self, value: list[FunctionParam]) -> None:
+    def params(self, value: list[FunctionDeclaration.FunctionParam]) -> None:
         self._params = value
 
     @property

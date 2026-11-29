@@ -1,8 +1,13 @@
-from typing import Union
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Optional, Union
 
 from ..bindings import PyASTNode, NodeTag
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
+
+if TYPE_CHECKING:
+    from ..source import Source
 
 
 class ComptimeBlock(INodeElement):
@@ -11,13 +16,18 @@ class ComptimeBlock(INodeElement):
     .. versionadded:: 0.3.3
     """
 
-    def __init__(self, body: Union[str, LazyInit]) -> None:
+    def __init__(
+            self,
+            body: Union[str, LazyInit],
+            parent: Optional[Source] = None,
+    ) -> None:
+        super().__init__(parent)
         self._body = body
 
     @classmethod
-    def from_node(cls, node: PyASTNode) -> "ComptimeBlock":
+    def from_node(cls, node: PyASTNode, parent: Optional[Source] = None) -> ComptimeBlock:
         assert cls.is_node_valid(node), "Provided node is not a comptime block."
-        return cls(body=LazyInit(node))
+        return cls(body=LazyInit(node), parent=parent)
 
     @staticmethod
     def is_node_valid(node: PyASTNode) -> bool:

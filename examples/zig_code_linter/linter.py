@@ -20,7 +20,7 @@ class Issue:
     message: str
 
 
-RuleCallable = Callable[[INodeElement, SourceFile], list[Issue]]
+RuleCallable = Callable[[INodeElement], list[Issue]]
 
 
 @dataclass
@@ -30,7 +30,8 @@ class Rule:
     and the callable implementing the check.
 
     The rule's callback must follow the `RuleCallable` signature:
-        (node: INodeElement, file: SourceFile) -> list[Issue]
+        (node: INodeElement) -> list[Issue]
+
     """
     targets: tuple[type[INodeElement], ...]
     callback: RuleCallable
@@ -60,7 +61,7 @@ class ZigCodeLinter:
         for file in files:
             for content in file.content:
                 for rule_callback in self._applicable_rules_for_node(content):
-                    issues.extend(rule_callback(content, file))
+                    issues.extend(rule_callback(content))
         return issues
 
     def _applicable_rules_for_node(self, node: INodeElement) -> list[RuleCallable]:

@@ -1,1 +1,1 @@
-zyntex
+zyntex==0.4.3

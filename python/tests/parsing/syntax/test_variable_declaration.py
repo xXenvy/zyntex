@@ -10,6 +10,7 @@ class TestVariableDeclaration:
         code = SourceCode("var x = 15;")
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "x"
         assert variable_decl.is_const is False
         assert variable_decl.is_public is False
@@ -24,6 +25,7 @@ class TestVariableDeclaration:
         assert code.errors == []
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "x"
         assert variable_decl.is_const is True
         assert variable_decl.is_public is False
@@ -37,6 +39,7 @@ class TestVariableDeclaration:
         code = SourceCode("pub const X: usize = 25;")
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "X"
         assert variable_decl.is_const is True
         assert variable_decl.is_public is True
@@ -50,6 +53,7 @@ class TestVariableDeclaration:
         code = SourceCode("const abc align(8) = 100;")
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "abc"
         assert variable_decl.is_const is True
         assert variable_decl.is_public is False
@@ -63,6 +67,7 @@ class TestVariableDeclaration:
         code = SourceCode("export var ABC: i64 = 12;")
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "ABC"
         assert variable_decl.is_const is False
         assert variable_decl.is_public is False
@@ -77,6 +82,7 @@ class TestVariableDeclaration:
         assert code.errors == []
         assert len(code.content) == 1
         variable_decl: VariableDeclaration = cast(VariableDeclaration, code.content[0])
+        assert isinstance(variable_decl.parent, SourceCode)
         assert variable_decl.name == "X"
         assert variable_decl.is_const is True
         assert variable_decl.is_public is False

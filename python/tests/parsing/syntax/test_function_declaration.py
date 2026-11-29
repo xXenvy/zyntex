@@ -10,6 +10,7 @@ class TestFunctionDeclaration:
         code = SourceCode("pub fn testFunc() usize { return 10; }")
         assert len(code.content) == 1
         function_decl: FunctionDeclaration = cast(FunctionDeclaration, code.content[0])
+        assert isinstance(function_decl.parent, SourceCode)
         assert function_decl.name == "testFunc"
         assert function_decl.is_public is True
         assert function_decl.is_extern is False
@@ -22,6 +23,7 @@ class TestFunctionDeclaration:
         code = SourceCode("fn testFunc() void { const a = 10;\n_ = a; }")
         assert len(code.content) == 1
         function_decl: FunctionDeclaration = cast(FunctionDeclaration, code.content[0])
+        assert isinstance(function_decl.parent, SourceCode)
         assert function_decl.name == "testFunc"
         assert function_decl.is_public is False
         assert function_decl.is_extern is False
@@ -43,6 +45,7 @@ fn testFunc(
         assert code.errors == []
         assert len(code.content) == 1
         function_decl: FunctionDeclaration = cast(FunctionDeclaration, code.content[0])
+        assert isinstance(function_decl.parent, SourceCode)
         assert function_decl.name == "testFunc"
         assert function_decl.is_public is False
         assert function_decl.is_extern is False
@@ -71,6 +74,7 @@ fn testFunc(
         code = SourceCode("pub extern fn testing(a: *const u32) ?void;")
         assert len(code.content) == 1
         function_decl: FunctionDeclaration = cast(FunctionDeclaration, code.content[0])
+        assert isinstance(function_decl.parent, SourceCode)
         assert function_decl.name == "testing"
         assert function_decl.is_public is True
         assert function_decl.body is None
@@ -86,6 +90,7 @@ fn testFunc(
         code = SourceCode("pub export fn testExport() *void {}")
         assert len(code.content) == 1
         function_decl: FunctionDeclaration = cast(FunctionDeclaration, code.content[0])
+        assert isinstance(function_decl.parent, SourceCode)
         assert function_decl.name == "testExport"
         assert function_decl.is_public is True
         assert function_decl.body == "{}"

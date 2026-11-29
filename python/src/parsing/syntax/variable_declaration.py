@@ -1,9 +1,14 @@
-from typing import Optional, Union
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Optional, Union
 
 from ..bindings import PyASTNode, NodeTag
 
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
+
+if TYPE_CHECKING:
+    from ..source import Source
 
 
 class VariableDeclaration(INodeElement):
@@ -19,7 +24,9 @@ class VariableDeclaration(INodeElement):
             is_const: Union[bool, LazyInit] = False,
             is_extern: Union[bool, LazyInit] = False,
             is_export: Union[bool, LazyInit] = False,
+            parent: Optional[Source] = None,
     ) -> None:
+        super().__init__(parent)
         self._name = name
         self._value = value
         self._type_hint = type_hint
@@ -31,7 +38,9 @@ class VariableDeclaration(INodeElement):
         self._is_const = is_const
 
     @classmethod
-    def from_node(cls, node: PyASTNode) -> "VariableDeclaration":
+    def from_node(
+            cls, node: PyASTNode, parent: Optional[Source] = None
+    ) -> VariableDeclaration:
         assert cls.is_node_valid(node), "Provided node is not a variable declaration."
         lazy = LazyInit(node)
         return cls(
@@ -42,7 +51,8 @@ class VariableDeclaration(INodeElement):
             is_public=lazy,
             is_const=lazy,
             is_extern=lazy,
-            is_export=lazy
+            is_export=lazy,
+            parent=parent,
         )
 
     @staticmethod

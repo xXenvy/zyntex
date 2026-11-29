@@ -84,3 +84,16 @@ fn testFuncParams(abc: ?usize, comptime len: u32) !void {}
         assert DefaultCodePrinter().print(function.params[0]) == "callback: *const fn(u16) void"
         function.return_type = "E!void"
         assert self.printer.print(function) == "fn f(callback: *const fn(u16) void) E!void {}"
+
+    def test_manual_function(self):
+        param = FunctionDeclaration.FunctionParam(type="u32", name="value")
+        function = FunctionDeclaration(
+            name="example", body="{ return value; }", return_type="u32", params=[param]
+        )
+        assert function.parent is None
+        assert function.params == [param]
+        assert self.printer.print(function) == "fn example(value: u32) u32 { return value; }"
+
+        function.params = [FunctionDeclaration.FunctionParam(type="usize", name="value")]
+        function.return_type = "usize"
+        assert self.printer.print(function) == "fn example(value: usize) usize { return value; }"
