@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, List
 
-from .structures import ASTNode, NodeParam, PyString
+from .structures import ASTNode, NodeLocation, NodeParam, PyString
 
 if TYPE_CHECKING:
     from .translation_unit import PyTranslationUnit
@@ -76,6 +76,14 @@ class PyASTNode:
     def source(self) -> str:
         """Raw source of the node."""
         return self._lib.getNodeSource(self._parent.ptr, self._node.index).to_list(PyString)[0]
+
+    @property
+    def location(self) -> NodeLocation:
+        """The start of the node in the original source.
+
+        .. versionadded:: 0.4.3
+        """
+        return self._lib.getNodeLocation(self._parent.ptr, self._node)
 
     @property
     def type(self) -> Optional[str]:

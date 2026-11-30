@@ -187,6 +187,26 @@ test "parser parses root nodes correctly" {
     try std.testing.expectEqualStrings(c_api.toSlice(u8, c_api.getNodeSpelling(tu, var_node)), "ABC");
 }
 
+test "node locations start at the first declaration token" {
+    const tu = c_api.createTranslationUnitFromSource(
+        "// Leading comment.\r\n\r\n  pub extern \"c\" fn testing() void;\r\n\tpub const count = 42;",
+    ).?;
+    defer c_api.freeTranslationUnit(tu);
+    try std.testing.expectEqual(0, c_api.getTranslationUnitErrorsCount(tu));
+    const indexes = c_api.toSlice(u32, c_api.getTranslationUnitRootNodes(tu));
+    try std.testing.expectEqual(2, indexes.len);
+
+    const function = c_api.getTranslationUnitNodeFromIndex(tu, indexes[0]);
+    const variable = c_api.getTranslationUnitNodeFromIndex(tu, indexes[1]);
+    const function_location = c_api.getNodeLocation(tu, function);
+    const variable_location = c_api.getNodeLocation(tu, variable);
+
+    try std.testing.expectEqual(3, function_location.line);
+    try std.testing.expectEqual(3, function_location.column);
+    try std.testing.expectEqual(4, variable_location.line);
+    try std.testing.expectEqual(2, variable_location.column);
+}
+
 test "parser parses function params correctly" {
     const tu = c_api.createTranslationUnitFromSource(
         \\pub fn testFunc(a: usize, b: usize, comptime len: u32) usize {

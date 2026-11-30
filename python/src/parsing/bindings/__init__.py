@@ -1,6 +1,6 @@
 from .structures import (
-    TranslationUnit, GenericSlice,
-    ASTNode, ASTToken, ErrorReport, NodeParam, PyString
+    TranslationUnit, GenericSlice, ASTNode, ASTToken,
+    ErrorReport, NodeLocation, NodeParam, PyString
 )
 from .translation_unit import PyTranslationUnit, TranslationUnitPtr
 from .enums import NodeTag, TokenTag, ErrorTag
@@ -14,6 +14,7 @@ __all__ = (
     "ASTNode",
     "ASTToken",
     "ErrorReport",
+    "NodeLocation",
     "NodeParam",
     "PyString",
     "PyTranslationUnit",

@@ -21,5 +21,4 @@ Planned Features
 - **High priority**
 
   - Expose comment inspection API.
-  - Expose API for providing node locations.
   - Provide readable parser diagnostics with line and column numbers and source snippets.

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Union
 
-from ..bindings import PyASTNode, NodeTag
+from ..bindings import PyASTNode, NodeTag, NodeLocation
 
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class VariableDeclaration(INodeElement):
     """Represents a Zig variable declaration."""
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
             self,
             name: Union[str, LazyInit],
             value: Union[str, None, LazyInit],
@@ -24,9 +24,10 @@ class VariableDeclaration(INodeElement):
             is_const: Union[bool, LazyInit] = False,
             is_extern: Union[bool, LazyInit] = False,
             is_export: Union[bool, LazyInit] = False,
+            location: Union[NodeLocation, None, LazyInit] = None,
             parent: Optional[Source] = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(location=location, parent=parent)
         self._name = name
         self._value = value
         self._type_hint = type_hint
@@ -52,6 +53,7 @@ class VariableDeclaration(INodeElement):
             is_const=lazy,
             is_extern=lazy,
             is_export=lazy,
+            location=lazy,
             parent=parent,
         )
 

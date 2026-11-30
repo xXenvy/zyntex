@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Union, Optional
 
-from ..bindings import PyASTNode, NodeTag
+from ..bindings import PyASTNode, NodeTag, NodeLocation
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
 
@@ -17,9 +17,10 @@ class TestDeclaration(INodeElement):
             self,
             name: Union[str, None, LazyInit],
             body: Union[str, LazyInit],
+            location: Union[NodeLocation, None, LazyInit] = None,
             parent: Optional[Source] = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(location=location, parent=parent)
         self._name = name
         self._body = body
 
@@ -27,7 +28,7 @@ class TestDeclaration(INodeElement):
     def from_node(cls, node: PyASTNode, parent: Optional[Source] = None) -> TestDeclaration:
         assert cls.is_node_valid(node), "Provided node is not a test declaration."
         lazy = LazyInit(node)
-        return cls(name=lazy, body=lazy, parent=parent)
+        return cls(name=lazy, body=lazy, location=lazy, parent=parent)
 
     @staticmethod
     def is_node_valid(node: PyASTNode) -> bool:

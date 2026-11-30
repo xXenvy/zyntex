@@ -86,6 +86,25 @@ class ASTToken(ctypes.Structure):
         return TokenTag(self.tag_index)
 
 
+class NodeLocation(ctypes.Structure):
+    """The start of a node in the original source.
+
+    ``line`` and ``column`` are 1-based. Columns count UTF-8 bytes, with
+    each tab counting as one byte. Leading comments are excluded, while
+    declaration modifiers such as ``pub`` and ``extern`` are included.
+
+    .. versionadded:: 0.4.3
+    """
+
+    _fields_ = [
+        ("line", ctypes.c_size_t),
+        ("column", ctypes.c_size_t),
+    ]
+
+    def __repr__(self) -> str:
+        return f"NodeLocation(line={self.line}, column={self.column})"
+
+
 class ErrorReport(ctypes.Structure):
     """Represents a parsing error."""
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Optional, Union
 
-from ..bindings import PyASTNode, NodeTag, PyString
+from ..bindings import PyASTNode, NodeTag, PyString, NodeLocation
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
 
@@ -42,9 +42,10 @@ class FunctionDeclaration(INodeElement):
             is_public: Union[bool, LazyInit] = False,
             is_extern: Union[bool, LazyInit] = False,
             is_export: Union[bool, LazyInit] = False,
+            location: Union[NodeLocation, None, LazyInit] = None,
             parent: Optional[Source] = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(location=location, parent=parent)
         self._name = name
         self._body = body
         self._return_type = return_type
@@ -67,6 +68,7 @@ class FunctionDeclaration(INodeElement):
             is_extern=lazy,
             is_export=lazy,
             params=lazy,
+            location=lazy,
             parent=parent,
         )
 

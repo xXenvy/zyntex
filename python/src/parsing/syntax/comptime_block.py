@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Union
 
-from ..bindings import PyASTNode, NodeTag
+from ..bindings import PyASTNode, NodeTag, NodeLocation
 from .lazy_init import LazyInit, lazy_invoke
 from .node_element import INodeElement
 
@@ -19,15 +19,17 @@ class ComptimeBlock(INodeElement):
     def __init__(
             self,
             body: Union[str, LazyInit],
+            location: Union[NodeLocation, None, LazyInit] = None,
             parent: Optional[Source] = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(location=location, parent=parent)
         self._body = body
 
     @classmethod
     def from_node(cls, node: PyASTNode, parent: Optional[Source] = None) -> ComptimeBlock:
         assert cls.is_node_valid(node), "Provided node is not a comptime block."
-        return cls(body=LazyInit(node), parent=parent)
+        lazy = LazyInit(node)
+        return cls(body=lazy, location=lazy, parent=parent)
 
     @staticmethod
     def is_node_valid(node: PyASTNode) -> bool:

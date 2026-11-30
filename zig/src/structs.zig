@@ -18,6 +18,11 @@ pub const ASTToken = extern struct {
     start: u32,
 };
 
+pub const NodeLocation = extern struct {
+    line: usize,
+    column: usize,
+};
+
 pub const NodeParam = extern struct {
     name: GenericSlice,
     type: GenericSlice,

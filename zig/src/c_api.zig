@@ -8,6 +8,7 @@ const Ast = std.zig.Ast;
 const Tag = Ast.Node.Tag;
 
 pub const ErrorReport = structs.ErrorReport;
+pub const NodeLocation = structs.NodeLocation;
 pub const NodeParam = structs.NodeParam;
 pub const ASTToken = structs.ASTToken;
 pub const ASTNode = structs.ASTNode;
@@ -124,6 +125,12 @@ pub export fn getNodeSpelling(unit: *TranslationUnit, node: ASTNode) callconv(.c
 pub export fn getNodeSource(unit: *TranslationUnit, node_index: u32) callconv(.c) GenericSlice {
     const source: []const u8 = unit.tree.getNodeSource(@fromBackingInt(node_index));
     return makeSlice(u8, source.ptr, source.len);
+}
+
+pub export fn getNodeLocation(unit: *TranslationUnit, node: ASTNode) callconv(.c) NodeLocation {
+    const first_token = unit.tree.firstToken(@fromBackingInt(node.index));
+    const location = unit.tree.tokenLocation(0, first_token);
+    return .{ .line = location.line + 1, .column = location.column + 1 };
 }
 
 pub export fn getNodeType(unit: *TranslationUnit, node: ASTNode) callconv(.c) GenericSlice {
