@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
-from .structures import ASTNode, GenericSlice, NodeParam
+from .structures import ASTNode, GenericSlice, NodeLocation, NodeParam
 from .translation_unit import TranslationUnitPtr
 
 _lib_instance: Optional[ctypes.CDLL] = None
@@ -34,6 +34,7 @@ lib_functions = [
 
     FunctionSignature("getNodeSpelling", GenericSlice, (TranslationUnitPtr, ASTNode)),
     FunctionSignature("getNodeSource", GenericSlice, (TranslationUnitPtr, ctypes.c_uint32)),
+    FunctionSignature("getNodeLocation", NodeLocation, (TranslationUnitPtr, ASTNode)),
     FunctionSignature("getNodeType", GenericSlice, (TranslationUnitPtr, ASTNode)),
     FunctionSignature("getNodeAlign", GenericSlice, (TranslationUnitPtr, ASTNode)),
     FunctionSignature("getNodeBody", GenericSlice, (TranslationUnitPtr, ASTNode)),

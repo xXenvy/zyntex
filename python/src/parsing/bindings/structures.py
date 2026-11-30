@@ -86,6 +86,34 @@ class ASTToken(ctypes.Structure):
         return TokenTag(self.tag_index)
 
 
+class NodeLocation(ctypes.Structure):
+    """The source range of a node in the original source.
+
+    ``start_line`` and ``start_column`` point to the first token, including
+    modifiers such as ``pub`` and ``extern``. ``end_line`` and ``end_column``
+    point just past the last token. Lines and columns are 1-based. Columns
+    count UTF-8 bytes, with each tab counting as one byte.
+
+    The range matches `PyASTNode.source`, excluding leading and trailing
+    comments and declaration semicolons.
+
+    .. versionadded:: 0.4.3
+    """
+
+    _fields_ = [
+        ("start_line", ctypes.c_size_t),
+        ("end_line", ctypes.c_size_t),
+        ("start_column", ctypes.c_size_t),
+        ("end_column", ctypes.c_size_t),
+    ]
+
+    def __repr__(self) -> str:
+        return (
+            f"NodeLocation(start_line={self.start_line}, end_line={self.end_line}, "
+            f"start_column={self.start_column}, end_column={self.end_column})"
+        )
+
+
 class ErrorReport(ctypes.Structure):
     """Represents a parsing error."""
 
