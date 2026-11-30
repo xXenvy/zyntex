@@ -187,7 +187,7 @@ test "parser parses root nodes correctly" {
     try std.testing.expectEqualStrings(c_api.toSlice(u8, c_api.getNodeSpelling(tu, var_node)), "ABC");
 }
 
-test "node locations start at the first declaration token" {
+test "node locations cover the declaration tokens" {
     const tu = c_api.createTranslationUnitFromSource(
         "// Leading comment.\r\n\r\n  pub extern \"c\" fn testing() void;\r\n\tpub const count = 42;",
     ).?;
@@ -201,10 +201,14 @@ test "node locations start at the first declaration token" {
     const function_location = c_api.getNodeLocation(tu, function);
     const variable_location = c_api.getNodeLocation(tu, variable);
 
-    try std.testing.expectEqual(3, function_location.line);
-    try std.testing.expectEqual(3, function_location.column);
-    try std.testing.expectEqual(4, variable_location.line);
-    try std.testing.expectEqual(2, variable_location.column);
+    try std.testing.expectEqual(3, function_location.start_line);
+    try std.testing.expectEqual(3, function_location.start_column);
+    try std.testing.expectEqual(3, function_location.end_line);
+    try std.testing.expectEqual(35, function_location.end_column);
+    try std.testing.expectEqual(4, variable_location.start_line);
+    try std.testing.expectEqual(2, variable_location.start_column);
+    try std.testing.expectEqual(4, variable_location.end_line);
+    try std.testing.expectEqual(22, variable_location.end_column);
 }
 
 test "parser parses function params correctly" {

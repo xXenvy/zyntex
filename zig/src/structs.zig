@@ -19,8 +19,10 @@ pub const ASTToken = extern struct {
 };
 
 pub const NodeLocation = extern struct {
-    line: usize,
-    column: usize,
+    start_line: usize,
+    end_line: usize,
+    start_column: usize,
+    end_column: usize,
 };
 
 pub const NodeParam = extern struct {

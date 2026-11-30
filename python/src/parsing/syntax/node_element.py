@@ -37,12 +37,12 @@ class INodeElement(ABC):
     @property
     @lazy_invoke
     def location(self) -> Optional[NodeLocation]:
-        """The start of the declaration in the original source.
+        """The source range of the declaration, as a `NodeLocation`.
 
-        Lines and UTF-8 byte columns are 1-based. Includes modifiers such as
-        ``pub``, but excludes leading comments. Defaults to None for declarations
-        constructed manually unless supplied in the constructor. Editing a
-        declaration does not change its location.
+        ``start_line`` and ``start_column`` are inclusive; ``end_line`` and
+        ``end_column`` are exclusive. Lines and UTF-8 byte columns are 1-based.
+        Defaults to None for declarations constructed manually unless supplied
+        in the constructor. Editing a declaration does not change its location.
 
         .. versionadded:: 0.4.3
         """

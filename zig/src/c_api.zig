@@ -128,9 +128,26 @@ pub export fn getNodeSource(unit: *TranslationUnit, node_index: u32) callconv(.c
 }
 
 pub export fn getNodeLocation(unit: *TranslationUnit, node: ASTNode) callconv(.c) NodeLocation {
-    const first_token = unit.tree.firstToken(@fromBackingInt(node.index));
-    const location = unit.tree.tokenLocation(0, first_token);
-    return .{ .line = location.line + 1, .column = location.column + 1 };
+    const index: Ast.Node.Index = @fromBackingInt(node.index);
+    const first_token = unit.tree.firstToken(index);
+    const last_token = unit.tree.lastToken(index);
+    const start = unit.tree.tokenLocation(0, first_token);
+    const last = unit.tree.tokenLocation(0, last_token);
+    var location: NodeLocation = .{
+        .start_line = start.line + 1,
+        .end_line = last.line + 1,
+        .start_column = start.column + 1,
+        .end_column = last.column + 1,
+    };
+    for (unit.tree.tokenSlice(last_token)) |byte| {
+        if (byte == '\n') {
+            location.end_line += 1;
+            location.end_column = 1;
+        } else {
+            location.end_column += 1;
+        }
+    }
+    return location;
 }
 
 pub export fn getNodeType(unit: *TranslationUnit, node: ASTNode) callconv(.c) GenericSlice {

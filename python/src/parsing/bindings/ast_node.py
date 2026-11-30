@@ -79,7 +79,7 @@ class PyASTNode:
 
     @property
     def location(self) -> NodeLocation:
-        """The start of the node in the original source.
+        """The source range of the node, with inclusive start and exclusive end.
 
         .. versionadded:: 0.4.3
         """
